@@ -10,7 +10,6 @@ body {
   font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
-/* 時計本体：画面中央に固定 */
 #clock {
   position: absolute;
   left: 50%;
@@ -23,14 +22,13 @@ body {
   font-size: 12rem;
   font-weight: 100;
   letter-spacing: 0.05em;
-  font-variant-numeric: tabular-nums; /* 数字幅を固定してガタつき防止 */
+  font-variant-numeric: tabular-nums;
   line-height: 1.1;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* 時と分の区切り：CSSで真円のドット2つを描画（フォント非依存） */
 .colon {
   display: inline-flex;
   flex-direction: column;
@@ -53,7 +51,6 @@ body {
   margin-top: 0.5rem;
 }
 
-/* 歯車ボタン（左下・常時表示） */
 #gear-btn {
   position: fixed;
   bottom: 16px;
@@ -76,15 +73,14 @@ body {
 }
 body.settings-open #gear-btn {
   opacity: 0.95;
-  transform: rotate(60deg); /* 開いている間は少し回転 */
+  transform: rotate(60deg);
 }
 
-/* 操作パネル：歯車の上に表示 */
 #controls {
   position: fixed;
   bottom: 66px;
   left: 16px;
-  display: flex;             /* 左右2カラム(Export の書き出し先は下に横幅いっぱい) */
+  display: flex;
   flex-wrap: wrap;
   align-items: stretch;
   gap: 12px 24px;
@@ -97,14 +93,12 @@ body.settings-open #gear-btn {
   display: none;
 }
 
-/* 左カラム：スライダーを縦並び */
 .panel-left {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-/* 右カラム：Reset / Export・Import を縦並び */
 .panel-right {
   display: flex;
   flex-direction: column;
@@ -112,14 +106,13 @@ body.settings-open #gear-btn {
   width: 220px;
 }
 
-/* ボタン行：Export / Import を等幅で下段に */
 .button-row {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .button-row .small {
-  flex: 1;              /* Export/Import を均等幅に */
+  flex: 1;
   padding: 4px 8px;
   font-size: 0.72rem;
   opacity: 0.8;
@@ -128,7 +121,6 @@ body.settings-open #gear-btn {
   opacity: 1;
 }
 
-/* 左カラムのラベル：ラベル列を固定してスライダーの始点・終点を揃える */
 .panel-left label {
   display: grid;
   grid-template-columns: 90px 260px;
@@ -141,7 +133,7 @@ body.settings-open #gear-btn {
   white-space: nowrap;
 }
 #controls input[type="range"] {
-  width: 100%;          /* 操作列いっぱいに広げる（スライダーを長く） */
+  width: 100%;
   cursor: pointer;
 }
 #controls button {
@@ -157,11 +149,9 @@ body.settings-open #gear-btn {
   background: rgba(255, 255, 255, 0.25);
 }
 
-/* Export の書き出し先(フォルダ名 / ファイル名の欄)と、フォルダを選び直す Change folder */
-/* パネルの下に横幅いっぱいで置く(右の列だとファイル名が欄に収まらない) */
 .export-target {
   flex-basis: 100%;
-  contain: inline-size;      /* 長いメッセージでパネルの幅を広げない(折り返す) */
+  contain: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

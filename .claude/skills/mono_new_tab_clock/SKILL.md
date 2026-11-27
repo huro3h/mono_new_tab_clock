@@ -12,7 +12,7 @@ reflects its colorless / grayscale design. No build step, no frameworks — plai
 
 Product name: **Mono New Tab Clock** (identifier: `mono_new_tab_clock`).
 In code the name appears in `manifest.json` (`"name": "Mono New Tab Clock"`) and in the
-Export filename (`mono_new_tab_clock-settings.json`, in newtab.js).
+default Export filename (`mono_new_tab_clock-settings.json`, `DEFAULT_NAME` in export-file.js).
 
 ## Project location
 
@@ -41,7 +41,7 @@ just Read this file.
   `setInterval`, and settings are loaded from `localStorage`, applied, and re-saved on change.
 - MV3 CSP forbids inline scripts/handlers — all JS is in `newtab.js` (external file).
 - Font is the system stack only (`-apple-system, "Helvetica Neue", Arial, sans-serif`, set on
-  `body` in newtab.css). Bundled fonts + font selector were removed (2026-10-02).
+  `body` in newtab.css). No bundled fonts, no font selector.
 - **Keyboard shortcut**: `manifest.json` `commands` defines `toggle-settings` with NO
   `suggested_key` (intentionally unassigned to avoid conflicts; user assigns it themselves
   at `chrome://extensions/shortcuts`). The
@@ -56,8 +56,8 @@ just Read this file.
 - **Date**: English format like `Tuesday, July 14` (custom WEEKDAYS/MONTHS arrays in JS).
 - **Colon separator**: NOT a font glyph. Rendered as two perfect CSS circles
   (`.colon::before/::after`, `border-radius:50%`, `currentColor`) so it stays round in any
-  font and follows size/opacity automatically. This was a deliberate fix because the macOS
-  system font's colon looked square/ugly.
+  font and follows size/opacity automatically. This is deliberate: the macOS system font's
+  colon looks square/ugly.
 - **Settings panel**: hidden by default, toggled by a gear icon (inline SVG, Feather-style)
   fixed at bottom-left, OR by a keyboard shortcut (unassigned by default; set at
   chrome://extensions/shortcuts). Gear rotates 60°
@@ -74,13 +74,13 @@ just Read this file.
   - **Opacity**: clock opacity. slider 0–100 -> `opacity = level/100`. Affects whole clock.
   - **Reset**: restores DEFAULTS (primary, full-width button).
   - **Export / Import**: small secondary buttons. Import reads a JSON file, validates, applies, saves.
-    **Export overwrites `<picked folder>/<file name>`** (2.1.0 picked a file; 2.2.0 picks a *folder*,
-    2026-11-15, user request: the user keeps every ~/projects tool's exported settings in a git repo and
-    wants diffs; a file handle only exposes the file name, so the panel could not show where it writes, and
-    the user wanted the file name held by the extension — same design as bookmark-set-opener 2.7.0).
+    **Export overwrites `<picked folder>/<file name>`**. It picks a *folder*, not a file, so the export can
+    live in a git-managed folder (settings changes show up as diffs) and the panel can show where it writes
+    (a file handle only exposes the file name); the file name is held by the extension. Same design as
+    bookmark-set-opener.
     `export-file.js` (classic script, `window.ExportFile`): `showDirectoryPicker` (id `export-file`,
     `mode: "readwrite"`) on first use; IndexedDB `export-file`/`handles` keeps `exportDir` (folder handle)
-    and `fileName`. Name fallback: `fileName` → the 2.1.0 `exportFile` handle's name → 
+    and `fileName`. Name fallback: `fileName` → the name of a legacy `exportFile` file handle (if one is stored) → 
     `mono_new_tab_clock-settings.json`. Each export: `queryPermission` → `requestPermission` (after a browser
     restart) → re-pick if denied, then `dir.getFileHandle(name, {create:true})`. Folder handles only expose the
     folder's own name, not the full path.
@@ -94,9 +94,9 @@ just Read this file.
     `showSaveFilePicker`** → `<a download>` with the input's name, folder shows `Downloads`, Change folder hidden.
     Verified in Brave Nightly (10 checks, `showDirectoryPicker` stubbed to return OPFS folders).
     **Not verified:** the real folder dialog and the re-permission prompt in Chrome.
-- **Fixed (not configurable)**, removed 2026-10-02 per user preference — don't re-add:
+- **Fixed (not configurable)** — don't add settings for these:
   - Position: always centered (`#clock` `left/top: 50%` + `translate(-50%,-50%)`), no dragging.
-  - Size: fixed at the old default 1.5x (`#time` 12rem, `#date` 2.7rem); no Size slider.
+  - Size: fixed (`#time` 12rem, `#date` 2.7rem); no Size slider.
   - Font: system font only; no selector, no bundled fonts.
 
 ## Current defaults (newtab.js `DEFAULTS`)
@@ -111,7 +111,7 @@ const DEFAULTS = { bg: 23, opacity: 10 };
 ## Key CSS knobs (newtab.css)
 
 - Colon dots: `.colon::before/::after { width/height: 0.045em }`, `.colon { gap: 0.28em }`.
-  (History: shrank dots twice to match the thin font; widened gap back up.)
+  The dots are kept small to match the thin font.
 - Clock sizes (fixed): `#time { font-size: 12rem; font-weight: 100 }`,
   `#date { font-size: 2.7rem; font-weight: 300; opacity: 0.75 }`.
 - Panel: `#controls` is a flex ROW with `.panel-left` (sliders, flex-column) and
@@ -145,10 +145,9 @@ The process (Keep a Changelog + SemVer, `CHANGELOG.md` with `[Unreleased]`,
 `manifest.json` version bump, annotated tag) is the workspace-wide convention —
 see **rule 4** of the same skill. Don't restate the steps here.
 
-Project-specific: **`1.0.0` is a bootstrap release** — the repo had no changelog
-and no tags before 2026-09-13, so the whole history up to that point (plus the
-icon added the same day) was cut as a single "初回リリース" entry rather than a
-per-commit backfill. `1.0.0` is the first tag the repo has ever had.
+Project-specific: **`1.0.0` is a bootstrap release** — it covers everything
+before the first tag (including the icon) as a single "初回リリース" entry rather
+than a per-commit backfill. `1.0.0` is the first tag in the repo.
 `CHANGELOG.md` has no `[x.y.z]: <url>` compare-link definitions at the bottom.
 
 ## Install / test / iterate
@@ -161,9 +160,8 @@ per-commit backfill. `1.0.0` is the first tag the repo has ever had.
 ## Notes & gotchas
 
 - Never use inline `<script>`/`onclick` (MV3 CSP blocks them).
-- Raleway was bundled early then **removed** per user preference — don't re-add it. All
-  other bundled fonts (Montserrat/JosefinSans/Roboto) were removed too (2026-10-02).
-- The user prefers thin, simple, stylish fonts and a minimal, uncluttered UI. Default to
+- Don't bundle fonts (Raleway, Montserrat, JosefinSans, Roboto, etc.) — system font only.
+- Design direction: thin, simple, stylish fonts and a minimal, uncluttered UI. Default to
   removing/avoiding extra features unless asked.
 - Settings persist via `localStorage` (not `chrome.storage`), so they're per-profile and
   need no permissions. Export/Import JSON is the way to move settings between machines.

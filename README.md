@@ -31,6 +31,7 @@ mono_new_tab_clock/
 ├── newtab.html        # マークアップ（時計 + 歯車ボタン + 設定パネル）
 ├── newtab.css         # スタイル一式
 ├── newtab.js          # 時計描画 + 設定ロジック（localStorage）
+├── export-file.js     # Export の書き出し先（選んだフォルダとファイル名を IndexedDB に保存し、上書き）
 └── background.js      # service worker（ショートカット命令を newtab へメッセージ送信）
 ```
 
